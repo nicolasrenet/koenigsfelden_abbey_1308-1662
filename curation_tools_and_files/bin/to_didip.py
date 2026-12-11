@@ -146,7 +146,7 @@ def expand_text( orig_txt, masks ):
         span = orig_txt[start:start+length]
         lookahead = orig_txt[start+length] if (start+length)<len(orig_txt) else ''
         if lookahead and span[-1] in ('e','a','o','i','u') and ord(lookahead) in [ 0x303, 0x304, 0x305 ]:
-            logger.warning( f"offset_error: {span}" )
+            logger.warning( f"offset_error:fix: {span}" )
             logger.warning( f'{masks}')
             error = True
             length += 1
@@ -154,8 +154,8 @@ def expand_text( orig_txt, masks ):
         cursor = start + length
     expanded_transcription += orig_txt[cursor:]
     if error:
-        logger.warning( 'offset_error: '+orig_txt )
-        logger.warning( 'offset_error: '+expanded_transcription )
+        logger.warning( 'offset_error:check: '+orig_txt )
+        logger.warning( 'offset_error:check: '+expanded_transcription )
 
     return expanded_transcription
 
