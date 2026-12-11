@@ -12,8 +12,10 @@ RECTOS=1.collated_xml_recto
 DIDIP=2.didip
 ALIGNED=3.didip_aligned
 
-test -d "${DIDIP}" || mkdir -p ${DIDIP}
-test -d "${ALIGNED}" || mkdir -p ${ALIGNED}
+export PYTHONPATH=${HOME}/graz/htr/vre/ddpa_lines_ng
+
+test -d "${WORKDIR}/${DIDIP}" || mkdir -p ${WORKDIR}/${DIDIP}
+test -d "${WORKDIR}/${ALIGNED}" || mkdir -p ${WORKDIR}/${ALIGNED}
 
 rm $(ls ${WORKDIR}/${DIDIP}/*.{jpg,xml,json} |grep -v '\.lines\.')
 ${WORKDIR}/bin/to_didip.py --verbosity 2 --output_format page --output_dir ${WORKDIR}/${DIDIP} $(ls ${WORKDIR}/${RECTOS}/*.xml|grep -Ev '_v(_?([0-9]+))?\.xml')
@@ -33,11 +35,28 @@ for json in $(ls *.json| grep -v '\.lines\.'); do
 	test -L ${json%.json}.jpg || ln -s ../${RECTOS}/${json%.json}.jpg
 done
 
-# Dilated polygons
-# line predictions have been computed previously!
-export PYTHONPATH=~/graz/htr/vre/ddpa_lines_ng
-ls *.lines.pred.json | xargs $PYTHONPATH/bin/json_to_json.py --dilate_polygons 1 --output_suffix .dilated.json --out auto --input_suffix .lines.pred.json --comment "Dilated polygons from DiDip-inferred baseline." --file_paths 
-$PYTHONPATH/bin/align_seg_htr.py --segfile_paths *.dilated.json --htr_suffix .xml --segfile_suffix .dilated.json --out auto --output_suffix .htr.aligned.json 
+# Line predictions
+#
+# Layout (not line segmentation) has been fixed manually with following command in ch-lat:
+run.sh --pred-seg-suffix .xml --charter-img-suffix .jpg --gt-seg-suffix .layout.fixed.json --mode segmentation ~/tmp/data/koenigsfelden_abbey_1308-1662/curation_tools_and_files/1.collated_xml_recto
+
+
+for i in *.json; do
+	layout_link=${i%.json}.layout.fixed.json
+	if [[ -f "../${RECTOS}/${layout_link}" ]]; then
+		test -L ${layout_link}  || ln -s ../${RECTOS}/${layout_link}
+	fi
+done
+
+$PYTHONPATH/bin/ddp_line_detect.py --img_paths *.jpg --img_suffix .jpg --layout_suffix .layout.fixed.json --dilate_polygons 0 -device gpu
+ls *.lines.pred.json | xargs $PYTHONPATH/bin/json_to_json.py --dilate_polygons 1 --output_suffix .lines.dilated.json --out auto --input_suffix .lines.pred.json --comment "Dilated polygons from DiDip-inferred baseline." --file_paths 
+# Alternatively: polygons dilated at detection time
+#$PYTHONPATH/bin/ddp_line_detect.py --img_paths *.jpg --img_suffix .jpg --layout_suffix .layout.fixed.json --dilate_polygons 1 --device gpu 
+
+# Alignment
+#
+$PYTHONPATH/bin/align_seg_htr.py --segfile_paths *.lines.dilated.json --htr_suffix .xml --segfile_suffix .lines.dilated.json --output_suffix htr.aligned.json --ignore_no_line_output 1
+
 for in *.aligned.json; do
 	mv $i ${ALIGNED}/${i%.aligned.json}.gt.json
 done
