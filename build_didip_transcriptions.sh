@@ -10,8 +10,10 @@ ROOT=$(realpath .)
 WORKDIR=${ROOT}/curation_tools_and_files
 RECTOS=1.collated_xml_recto
 DIDIP=2.didip
+ALIGNED=3.didip_aligned
 
 test -d "${DIDIP}" || mkdir -p ${DIDIP}
+test -d "${ALIGNED}" || mkdir -p ${ALIGNED}
 
 rm $(ls ${WORKDIR}/${DIDIP}/*.{jpg,xml,json} |grep -v '\.lines\.')
 ${WORKDIR}/bin/to_didip.py --verbosity 2 --output_format page --output_dir ${WORKDIR}/${DIDIP} $(ls ${WORKDIR}/${RECTOS}/*.xml|grep -Ev '_v(_?([0-9]+))?\.xml')
@@ -30,3 +32,16 @@ page_xml_to_json --file_paths *.xml --out auto --repair --validate --overwrite_e
 for json in $(ls *.json| grep -v '\.lines\.'); do
 	test -L ${json%.json}.jpg || ln -s ../${RECTOS}/${json%.json}.jpg
 done
+
+# Dilated polygons
+# line predictions have been computed previously!
+export PYTHONPATH=~/graz/htr/vre/ddpa_lines_ng
+ls *.lines.pred.json | xargs $PYTHONPATH/bin/json_to_json.py --dilate_polygons 1 --output_suffix .dilated.json --out auto --input_suffix .lines.pred.json --comment "Dilated polygons from DiDip-inferred baseline." --file_paths 
+$PYTHONPATH/bin/align_seg_htr.py --segfile_paths *.dilated.json --htr_suffix .xml --segfile_suffix .dilated.json --out auto --output_suffix .htr.aligned.json 
+for in *.aligned.json; do
+	mv $i ${ALIGNED}/${i%.aligned.json}.gt.json
+done
+
+# Linking images
+cd ${ALIGNED}
+for i in *.htr.gt.json ; do ln -s ../1.collated_xml_recto/${i%.htr.gt.json}.jpg ${i%.htr.gt.json}.img.jpg ; done
