@@ -38,7 +38,7 @@ done
 # Line predictions
 #
 # Layout (not line segmentation) has been fixed manually with following command in ch-lat:
-run.sh --pred-seg-suffix .xml --charter-img-suffix .jpg --gt-seg-suffix .layout.fixed.json --mode segmentation ~/tmp/data/koenigsfelden_abbey_1308-1662/curation_tools_and_files/1.collated_xml_recto
+#run.sh --pred-seg-suffix .xml --charter-img-suffix .jpg --gt-seg-suffix .layout.fixed.json --mode segmentation ~/tmp/data/koenigsfelden_abbey_1308-1662/curation_tools_and_files/1.collated_xml_recto
 
 
 for i in *.json; do
