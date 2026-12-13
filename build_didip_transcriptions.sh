@@ -6,11 +6,11 @@
 #
 # ! Assume that image and filenames have been fixed for inconsistencies first.
 #
-ROOT=$(realpath .)
-WORKDIR=${ROOT}/curation_tools_and_files
-RECTOS=1.collated_xml_recto
-DIDIP=2.didip
-ALIGNED=3.didip_aligned
+export ROOT=$(realpath .)
+export WORKDIR=${ROOT}/curation_tools_and_files
+export RECTOS=1.collated_xml_recto
+export DIDIP=2.didip
+export ALIGNED=3.didip_aligned
 
 export PYTHONPATH=${HOME}/graz/htr/vre/ddpa_lines_ng
 
