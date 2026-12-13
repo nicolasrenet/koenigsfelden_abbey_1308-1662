@@ -55,12 +55,12 @@ ls *.lines.pred.json | xargs $PYTHONPATH/bin/json_to_json.py --dilate_polygons 1
 
 # Alignment
 #
-$PYTHONPATH/bin/align_seg_htr.py --segfile_paths *.lines.dilated.json --htr_suffix .xml --segfile_suffix .lines.dilated.json --output_suffix htr.aligned.json --ignore_no_line_output 1
+$PYTHONPATH/bin/align_seg_htr.py --segfile_paths *.lines.dilated.json --htr_suffix .xml --segfile_suffix .lines.dilated.json --output_suffix .htr.aligned.json --overwrite_existing 1 --out auto --ignore_no_line_output 1
 
-for in *.aligned.json; do
-	mv $i ${ALIGNED}/${i%.aligned.json}.gt.json
+for i in *.htr.aligned.json; do
+	cp -a $i ../${ALIGNED}/${i%.aligned.json}.gt.json
 done
 
 # Linking images
-cd ${ALIGNED}
+cd ../${ALIGNED}
 for i in *.htr.gt.json ; do ln -s ../1.collated_xml_recto/${i%.htr.gt.json}.jpg ${i%.htr.gt.json}.img.jpg ; done
