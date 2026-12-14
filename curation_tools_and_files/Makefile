@@ -14,7 +14,7 @@ DIDIP_ALIGNED := 3.didip_aligned
 DIDIP_PARALLEL := 4.didip_parallel
 
 .DEFAULT: all
-.SECONDARY: $(DIDIP_SRC)/%.lines.dilated.json $(DIDIP_SRC)/%.lines.pred.json $(DIDIP_SRC)/%.layout.fixed.json $(DIDIP_ALIGNED)/%.htr.gt.json
+.SECONDARY: $(DIDIP_SRC)/%.lines.dilated.json $(DIDIP_SRC)/%.lines.pred.json $(DIDIP_ALIGNED)/%.htr.gt.json
 
 ALL_VALID_IMG := $(basename $(notdir $(shell DIDIP_ALIGNED=$DIDIP_ALIGNED ls ${DIDIP_ALIGNED}/*.jpg)))
 all_htr_exp := $(addsuffix .htr.gt.json, $(addprefix $(DIDIP_PARALLEL)/labels_expanded/, $(ALL_VALID_IMG)))
@@ -62,8 +62,6 @@ $(DIDIP_PARALLEL)/labels_abbreviated/%.htr.gt.json: $(DIDIP_ALIGNED)/%.htr.gt.js
 	${CHLAT}/bin/compile_transcription.py --abbreviate --standard_output $< > $@
 	$(eval LINK=$(addprefix $(DIDIP_PARALLEL)/img/, $(patsubst %.htr.gt.json, %.img.jpg, $(notdir $(<)))))
 	$(eval TARGET=$(addprefix $(DIDIP_SRC)/, $(patsubst %.htr.gt.json, %.jpg, $(notdir $(<)))))
-	echo ${LINK}
-	echo ${TARGET}
 	test -L ${LINK} && rm ${LINK}
 	ln -sr ${TARGET} ${LINK}
 
