@@ -1,6 +1,14 @@
 # From GT files to aligned transcriptions
 #
-# This Makefile allows to generate all files that do not require a manual step or review.
+# This Makefile allows to generate all files that do not require a manual step or review
+#
+# 1. Since not some early stages (s.a. initial line segmentation) may not result in an output file, by
+#   the nature of the data at hand (no relevant region, no lines detected, etc.), the set of target is
+#   not well-defined; the image links stored in $(DIDIP_ALIGNED) are an imperfect stand-in for the valid targets.
+# 2. Almost all operations run much faster if the script is called on a series of files (line segmentation, line
+#    dilation, alignment), instead of being called repeatedly on single files.
+# 3. Accordingly, use this makefile for punctual updating of existing targets, to account for changes 
+#    in the prerequisites; for processing large sets of files, use the building script instead.
 #
 .ONESHELL:
 
@@ -17,16 +25,20 @@ DIDIP_PARALLEL := 4.didip_parallel
 .SECONDARY: $(DIDIP_SRC)/%.lines.dilated.json $(DIDIP_SRC)/%.lines.pred.json $(DIDIP_ALIGNED)/%.htr.gt.json
 
 ALL_VALID_IMG := $(basename $(notdir $(shell DIDIP_ALIGNED=$DIDIP_ALIGNED ls ${DIDIP_ALIGNED}/*.jpg)))
+
+all_aligned := $(addsuffix .htr.gt.json, $(addprefix $(DIDIP_ALIGNED)/, $(ALL_VALID_IMG)))
 all_htr_exp := $(addsuffix .htr.gt.json, $(addprefix $(DIDIP_PARALLEL)/labels_expanded/, $(ALL_VALID_IMG)))
 all_htr_abr := $(addsuffix .htr.gt.json, $(addprefix $(DIDIP_PARALLEL)/labels_abbreviated/, $(ALL_VALID_IMG))) 
 all_htr_parallel := $(addsuffix .tsv, $(addprefix didip_parallel/plain_parallel/, $(ALL_VALID_IMG))) 
 
 test:
 	echo $(addsuffix .htr.gt.json, $(basename abc.jpg))
-	echo $(all_htr_exp)
+	echo $(all_aligned)
 
 
 all: htr_exp htr_abr htr_parallel
+
+htr_aligned: $(all_aligned)
 
 htr_exp: $(all_htr_exp)
 
