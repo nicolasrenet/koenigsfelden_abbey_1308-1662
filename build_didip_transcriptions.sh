@@ -29,7 +29,7 @@ test -n "${page_xml_to_json_check/*:/}" || {
 
 # PageXML → JSON
 cd ${WORKDIR}/${DIDIP}
-page_xml_to_json --file_paths *.xml --out auto --repair --validate --overwrite_existing ;
+page_xml_to_json --file_paths *.xml --out auto --validate --overwrite_existing ;
 # Linking images
 for json in $(ls *.json| grep -v '\.lines\.'); do
 	test -L ${json%.json}.jpg || ln -s ../${RECTOS}/${json%.json}.jpg
@@ -38,8 +38,7 @@ done
 # Line predictions
 #
 # Layout (not line segmentation) has been fixed manually with following command in ch-lat:
-#run.sh --pred-seg-suffix .xml --charter-img-suffix .jpg --gt-seg-suffix .layout.fixed.json --mode segmentation ~/tmp/data/koenigsfelden_abbey_1308-1662/curation_tools_and_files/1.collated_xml_recto
-
+#run.sh --pred-seg-suffix .xml --charter-img-suffix .img.jpg --gt-seg-suffix .layout.fixed.json --mode segmentation ~/tmp/data/koenigsfelden_abbey_1308-1662/curation_tools_and_files/1.collated_xml_recto
 
 for i in *.json; do
 	layout_link=${i%.json}.layout.fixed.json
@@ -48,7 +47,7 @@ for i in *.json; do
 	fi
 done
 
-$PYTHONPATH/bin/ddp_line_detect.py --img_paths *.jpg --img_suffix .jpg --layout_suffix .layout.fixed.json --dilate_polygons 0 -device gpu
+$PYTHONPATH/bin/ddp_line_detect.py --img_paths *.jpg --img_suffix .jpg --layout_suffix .layout.fixed.json --dilate_polygons 0 --device gpu
 ls *.lines.pred.json | xargs $PYTHONPATH/bin/json_to_json.py --dilate_polygons 1 --output_suffix .lines.dilated.json --out auto --input_suffix .lines.pred.json --comment "Dilated polygons from DiDip-inferred baseline." --file_paths 
 # Alternatively: polygons dilated at detection time
 #$PYTHONPATH/bin/ddp_line_detect.py --img_paths *.jpg --img_suffix .jpg --layout_suffix .layout.fixed.json --dilate_polygons 1 --device gpu 
@@ -63,4 +62,4 @@ done
 
 # Linking images
 cd ../${ALIGNED}
-for i in *.htr.gt.json ; do ln -s ../1.collated_xml_recto/${i%.htr.gt.json}.jpg ${i%.htr.gt.json}.img.jpg ; done
+for i in *.htr.gt.json ; do ln -s ../1.collated_xml_recto/${i%.htr.gt.json}.jpg ; done
