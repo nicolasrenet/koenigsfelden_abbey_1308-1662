@@ -29,7 +29,7 @@ ALL_VALID_IMG := $(basename $(notdir $(shell DIDIP_ALIGNED=$DIDIP_ALIGNED ls ${D
 all_aligned := $(addsuffix .htr.gt.json, $(addprefix $(DIDIP_ALIGNED)/, $(ALL_VALID_IMG)))
 all_htr_exp := $(addsuffix .htr.gt.json, $(addprefix $(DIDIP_PARALLEL)/labels_expanded/, $(ALL_VALID_IMG)))
 all_htr_abr := $(addsuffix .htr.gt.json, $(addprefix $(DIDIP_PARALLEL)/labels_abbreviated/, $(ALL_VALID_IMG))) 
-all_htr_parallel := $(addsuffix .tsv, $(addprefix didip_parallel/plain_parallel/, $(ALL_VALID_IMG))) 
+all_htr_parallel := $(addsuffix .tsv, $(addprefix $(DIDIP_PARALLEL)/plain_parallel/, $(ALL_VALID_IMG))) 
 
 test:
 	echo $(addsuffix .htr.gt.json, $(basename abc.jpg))
@@ -78,7 +78,7 @@ $(DIDIP_PARALLEL)/labels_abbreviated/%.htr.gt.json: $(DIDIP_ALIGNED)/%.htr.gt.js
 	ln -sr ${TARGET} ${LINK}
 
 $(DIDIP_PARALLEL)/plain_parallel/%.tsv: $(DIDIP_ALIGNED)/%.htr.gt.json
-	${CHLAT}/bin/compile_transcription.py --parallel $< > $@
+	${CHLAT}/bin/compile_transcription.py --standard_output --parallel $< > $@
 
 
 
