@@ -10,12 +10,16 @@
 # 3. Accordingly, use this makefile for punctual updating of existing targets, to account for changes 
 #    in the prerequisites; for processing large sets of files, use the building script instead.
 #
+
+SHELL=/bin/bash
+
 .ONESHELL:
 
 LINEAPP = $(HOME)/graz/htr/vre/ddpa_lines_ng
 HTRAPP = $(HOME)/graz/htr/vre/ddpa_htr
 CHLAT = $(HOME)/graz/htr/ch-lat
 
+ROOT := $(abspath .)
 XML_SRC := 1.collated_xml_recto
 DIDIP_SRC := 2.didip
 DIDIP_ALIGNED := 3.didip_aligned
@@ -23,28 +27,93 @@ DIDIP_PARALLEL := 4.didip_parallel
 
 .DEFAULT: all
 .SECONDARY: $(DIDIP_SRC)/%.lines.dilated.json $(DIDIP_SRC)/%.lines.pred.json $(DIDIP_ALIGNED)/%.htr.gt.json
+.PHONY: htr_parallel_all htr_aligned_all seg_dilated_all seg_all clean_all clean_htr_aligned clean_seg clean_seg_dilated clean_htr_parallel
+
+############
+# Phony targets for processing files at scale
+#
+clean_all: clean_htr_aligned clean_seg clean_seg_dilated clean_htr_parallel
+
+clean_htr_aligned:
+	rm -f $(DIDIP_ALIGNED)/.sentinel
+clean_seg_dilated:
+	rm -f $(DIDIP_SRC)/.dilated.sentinel
+clean_seg:
+	rm -f $(DIDIP_SRC)/.segmented.sentinel
+clean_htr_parallel:
+	rm -f $(DIDIP_PARALLEL)/*.{abr,exp}.gt.json $(DIDIP_PARALLEL)/{plain_parallel,labels_expanded,labels_abbreviated}/{.*,*} 
+
+all: htr_parallel_all
+
+htr_parallel_all: htr_aligned_all
+	for htr in $(wildcard $(DIDIP_ALIGNED)/*.htr.gt.json) ; do \
+		input_basename=$$(basename $${htr})
+		$(CHLAT)/bin/compile_transcription.py --overwrite_existing --output_dir $(DIDIP_PARALLEL) $${htr} ; \
+		abbreviated_intermediate=$(addprefix $(DIDIP_PARALLEL)/, $${input_basename%.gt.json}.abr.gt.json); \
+		expanded_intermediate=$(addprefix $(DIDIP_PARALLEL)/, $${input_basename%.gt.json}.exp.gt.json); \
+		abbreviated_final=$(addprefix $(DIDIP_PARALLEL)/labels_abbreviated/, $${input_basename}); \
+		expanded_final=$(addprefix $(DIDIP_PARALLEL)/labels_expanded/, $${input_basename}); \
+		test -f $${abbreviated_intermediate} && mv $${abbreviated_intermediate} $${abbreviated_final}; \
+		test -f $${expanded_intermediate} && mv $${expanded_intermediate} $${expanded_final}; \
+		${CHLAT}/bin/compile_transcription.py --parallel --standard_output $${htr} > $(DIDIP_PARALLEL)/plain_parallel/$${input_basename%.htr.gt.json}.tsv; \
+	done; \
+	for htr in $(DIDIP_PARALLEL)/labels_expanded/*.htr.gt.json ; do \
+		htr_name=$$(basename $${htr}); \
+		img_link=$(DIDIP_PARALLEL)/img/$${htr_name%.htr.gt.json}.img.jpg ; \
+		img_target=$(XML_SRC)/$${htr_name%.htr.gt.json}.jpg ; \
+		echo -++++-- $${img_target} $${img_link} --++++--- ;\
+		test -f $${img_target} && rm -f $${img_target}
+		ln -sr $${img_target} $${img_link}
+	done
+
+
+htr_aligned_all: seg_dilated_all
+	if [[ ! -f "$(DIDIP_ALIGNED)/.sentinel" ]]; then \
+		PYTHONPATH=$(LINEAPP) $(LINEAPP)/bin/ddp_align_seg_htr.py --segfile_paths $(DIDIP_SRC)/*.lines.dilated.json --htr_suffix .json --segfile_suffix .lines.dilated.json --output_suffix .htr.gt.json --output_dir $(DIDIP_ALIGNED) --overwrite_existing 1 --out auto --ignore_no_line_output 1 ; \
+		touch $(DIDIP_ALIGNED)/.sentinel; \
+	fi
+	
+
+seg_dilated_all: seg_all
+	if [[ ! -f "$(DIDIP_SRC)/.dilated.sentinel" ]] ; then \
+		PYTHONPATH=$(LINEAPP) $(LINEAPP)/bin/json_to_json.py --dilate_polygons 1 --input_suffix .lines.pred.json --comment "Dilated polygons from DiDip-inferred baseline." --file_paths $(DIDIP_SRC)/*.lines.pred.json --out auto --output_suffix .lines.dilated.json ; \
+		touch $(DIDIP_SRC)/.dilated.sentinel ; \
+	fi
+
+seg_all:
+	if [[ ! -f "$(DIDIP_SRC)/.segmented.sentinel" ]] ; then \
+		PYTHONPATH=$(LINEAPP) $(LINEAPP)/bin/ddp_line_detect.py --img_paths $(DIDIP_SRC)/*.jpg --img_suffix .jpg --layout_suffix .layout.fixed.json --dilate_polygons 0 --device gpu ; \
+		touch $(DIDIP_SRC)/.segmented.sentinel; \
+	fi
+
+
+
+############ 
+# Targets and recipes for punctual updates, with $(DIDIP_ALIGNED) as the folder of reference:
+# the images it contains are a subset of $(DIDIP_SRC); each is associated with a valid HTR+seg
+# alignment.
 
 ALL_VALID_IMG := $(basename $(notdir $(shell DIDIP_ALIGNED=$DIDIP_ALIGNED ls ${DIDIP_ALIGNED}/*.jpg)))
 
-all_aligned := $(addsuffix .htr.gt.json, $(addprefix $(DIDIP_ALIGNED)/, $(ALL_VALID_IMG)))
-all_htr_exp := $(addsuffix .htr.gt.json, $(addprefix $(DIDIP_PARALLEL)/labels_expanded/, $(ALL_VALID_IMG)))
-all_htr_abr := $(addsuffix .htr.gt.json, $(addprefix $(DIDIP_PARALLEL)/labels_abbreviated/, $(ALL_VALID_IMG))) 
-all_htr_parallel := $(addsuffix .tsv, $(addprefix $(DIDIP_PARALLEL)/plain_parallel/, $(ALL_VALID_IMG))) 
+aligned_files := $(addsuffix .htr.gt.json, $(addprefix $(DIDIP_ALIGNED)/, $(ALL_VALID_IMG)))
+htr_exp_files := $(addsuffix .htr.gt.json, $(addprefix $(DIDIP_PARALLEL)/labels_expanded/, $(ALL_VALID_IMG)))
+htr_abr_files := $(addsuffix .htr.gt.json, $(addprefix $(DIDIP_PARALLEL)/labels_abbreviated/, $(ALL_VALID_IMG))) 
+htr_parallel_files := $(addsuffix .tsv, $(addprefix $(DIDIP_PARALLEL)/plain_parallel/, $(ALL_VALID_IMG))) 
 
 test:
 	echo $(addsuffix .htr.gt.json, $(basename abc.jpg))
-	echo $(all_aligned)
+	echo $(aligned_files)
 
 
-all: htr_exp htr_abr htr_parallel
+parallel: htr_exp htr_abr htr_parallel
 
-htr_aligned: $(all_aligned)
+htr_aligned: $(aligned_files)
 
-htr_exp: $(all_htr_exp)
+htr_exp: $(htr_exp_files)
 
-htr_abr: $(all_htr_abr)
+htr_abr: $(htr_abr_files)
 
-htr_parallel: $(all_htr_parallel)
+htr_parallel: $(htr_parallel_files)
 
 clean:
 	rm -f $(DIDIP_SRC)/*.layout.fixed.json
