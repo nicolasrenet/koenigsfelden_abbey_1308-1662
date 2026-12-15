@@ -1,13 +1,11 @@
 # Koenigsfelden data: tools and scripts.
 
-
 ## Description
-
 
 Tools and scripts for curating Tobias Hödl's dataset:
 
-* Original metadata: https://htr-united.github.io/share.html?uri=782b1e7da
-* Files: https://zenodo.org/record/5179361
++ Original metadata: https://htr-united.github.io/share.html?uri=782b1e7da
++ Files: https://zenodo.org/record/5179361
 
 The final dataset state results from the resulting operations:
 
@@ -15,7 +13,6 @@ The final dataset state results from the resulting operations:
 + (see below)
 
 All scripts in https://github.com/nicolasrenet/koenigsfelden_abbey_1308-1662.git
-
 
 ## Journal
 
