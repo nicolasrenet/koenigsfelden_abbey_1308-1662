@@ -1,18 +1,10 @@
-## Content
+# Koenigsfelden data: tools and scripts.
 
-```
-total 484
-drwxrwxr-x 2 nicolas nicolas 135168 Dec 15 13:48 img
-drwxrwxr-x 2 nicolas nicolas 143360 Dec 15 13:32 labels_abbreviated
-drwxrwxr-x 2 nicolas nicolas 135168 Dec 15 13:32 labels_expanded
-drwxrwxr-x 2 nicolas nicolas  61440 Dec 15 13:32 plain_parallel
--rw-rw-r-- 1 nicolas nicolas   1532 Dec 15 13:54 README.md
-```
 
 ## Description
 
 
-A curated version of Tobias Hödl dataset:
+Tools and scripts for curating Tobias Hödl's dataset:
 
 * Original metadata: https://htr-united.github.io/share.html?uri=782b1e7da
 * Files: https://zenodo.org/record/5179361
