@@ -45,7 +45,7 @@ clean_htr_parallel:
 
 all: htr_parallel_all
 
-htr_parallel_all: htr_aligned_all
+htr_parallel_all: htr_aligned_all 
 	for htr in $(wildcard $(DIDIP_ALIGNED)/*.htr.gt.json) ; do \
 		input_basename=$$(basename $${htr})
 		$(CHLAT)/bin/compile_transcription.py --overwrite_existing --output_dir $(DIDIP_PARALLEL) $${htr} ; \
@@ -61,7 +61,6 @@ htr_parallel_all: htr_aligned_all
 		htr_name=$$(basename $${htr}); \
 		img_link=$(DIDIP_PARALLEL)/img/$${htr_name%.htr.gt.json}.img.jpg ; \
 		img_target=$(XML_SRC)/$${htr_name%.htr.gt.json}.jpg ; \
-		echo -++++-- $${img_target} $${img_link} --++++--- ;\
 		test -f $${img_target} && rm -f $${img_target}
 		ln -sr $${img_target} $${img_link}
 	done
