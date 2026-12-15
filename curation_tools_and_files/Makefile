@@ -20,6 +20,7 @@ HTRAPP = $(HOME)/graz/htr/vre/ddpa_htr
 CHLAT = $(HOME)/graz/htr/ch-lat
 
 ROOT := $(abspath .)
+XML_UR := 0.collated_xml
 XML_SRC := 1.collated_xml_recto
 DIDIP_SRC := 2.didip
 DIDIP_ALIGNED := 3.didip_aligned
@@ -60,9 +61,9 @@ htr_parallel_all: htr_aligned_all
 	for htr in $(DIDIP_PARALLEL)/labels_expanded/*.htr.gt.json ; do \
 		htr_name=$$(basename $${htr}); \
 		img_link=$(DIDIP_PARALLEL)/img/$${htr_name%.htr.gt.json}.img.jpg ; \
-		img_target=$(XML_SRC)/$${htr_name%.htr.gt.json}.jpg ; \
+		img_target=$(XML_UR)/$${htr_name%.htr.gt.json}.jpg ; \
 		test -f $${img_target} && rm -f $${img_target}
-		ln -sr $${img_target} $${img_link}
+		ln $${img_target} $${img_link}
 	done
 
 
