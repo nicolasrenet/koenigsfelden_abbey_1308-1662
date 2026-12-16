@@ -27,9 +27,12 @@ test -n "${page_xml_to_json_check/*:/}" || {
 	exit
 }
 
+# In $DIDIP: 
+#
 # PageXML → JSON
 cd ${WORKDIR}/${DIDIP}
 page_xml_to_json --file_paths *.xml --out auto --validate --overwrite_existing ;
+
 # Linking images
 for json in $(ls *.json| grep -v '\.lines\.'); do
 	test -L ${json%.json}.jpg || ln -s ../${RECTOS}/${json%.json}.jpg
@@ -54,12 +57,10 @@ ls *.lines.pred.json | xargs $PYTHONPATH/bin/json_to_json.py --dilate_polygons 1
 
 # Alignment
 #
-$PYTHONPATH/bin/align_seg_htr.py --segfile_paths *.lines.dilated.json --htr_suffix .xml --segfile_suffix .lines.dilated.json --output_suffix .htr.aligned.json --overwrite_existing 1 --out auto --ignore_no_line_output 1
+$PYTHONPATH/bin/align_seg_htr.py --segfile_paths *.lines.dilated.json --htr_suffix .json --segfile_suffix .lines.dilated.json --output_suffix .htr.gt.json --output_dir ../${ALIGNED} --overwrite_existing 1 --out auto --ignore_no_line_output 1
 
-for i in *.htr.aligned.json; do
-	cp -a $i ../${ALIGNED}/${i%.aligned.json}.gt.json
-done
-
+# In $ALIGNED
+#
 # Linking images
 cd ../${ALIGNED}
-for i in *.htr.gt.json ; do ln -s ../1.collated_xml_recto/${i%.htr.gt.json}.jpg ; done
+for i in *.htr.gt.json ; do ln ../0.collated_xml/${i%.htr.gt.json}.jpg ${i%.htr.gt.json}.img.jpg ; done
