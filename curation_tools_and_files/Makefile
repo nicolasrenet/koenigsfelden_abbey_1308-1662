@@ -47,16 +47,17 @@ clean_htr_parallel:
 all: htr_parallel_all
 
 htr_parallel_all: htr_aligned_all 
+	$(CHLAT)/bin/compile_transcription.py --overwrite_existing --abbreviate --expand --parallel --output_dir $(DIDIP_PARALLEL) *.htr.gt.json ;
 	for htr in $(wildcard $(DIDIP_ALIGNED)/*.htr.gt.json) ; do \
 		input_basename=$$(basename $${htr})
-		$(CHLAT)/bin/compile_transcription.py --overwrite_existing --output_dir $(DIDIP_PARALLEL) $${htr} ; \
 		abbreviated_intermediate=$(addprefix $(DIDIP_PARALLEL)/, $${input_basename%.gt.json}.abr.gt.json); \
 		expanded_intermediate=$(addprefix $(DIDIP_PARALLEL)/, $${input_basename%.gt.json}.exp.gt.json); \
 		abbreviated_final=$(addprefix $(DIDIP_PARALLEL)/labels_abbreviated/, $${input_basename}); \
 		expanded_final=$(addprefix $(DIDIP_PARALLEL)/labels_expanded/, $${input_basename}); \
+		parallel_intermediate=$(addprefix $(DIDIP_PARALLEL)/, $${input_basename%.htr.gt.json}.tsv); \
 		test -f $${abbreviated_intermediate} && mv $${abbreviated_intermediate} $${abbreviated_final}; \
 		test -f $${expanded_intermediate} && mv $${expanded_intermediate} $${expanded_final}; \
-		${CHLAT}/bin/compile_transcription.py --parallel --standard_output $${htr} > $(DIDIP_PARALLEL)/plain_parallel/$${input_basename%.htr.gt.json}.tsv; \
+		test -f $${parallel_intermediate} && mv $${parallel_intermediate} $(DIDIP_PARALLEL)/plain_parallel; 
 	done; \
 	for htr in $(DIDIP_PARALLEL)/labels_expanded/*.htr.gt.json ; do \
 		htr_name=$$(basename $${htr}); \
